@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Grafitis Yakuza</title>
+  <style>
+    body {
+      background: #0d0013 url('logo.png') no-repeat center 100px fixed;
+      background-size: 420px;
+      color: #e0b3ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #d580ff;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px #a64dff;
+    }
+
+    .kanji {
+      color: #ff66cc;
+      font-size: 20px;
+      text-shadow: 0 0 8px #ff33cc;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #a64dff, 0 0 25px #4b0082 inset;
+      max-width: 700px;
+      width: 100%;
+      border: 1px solid #a64dff;
+    }
+
+    input, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    input {
+      width: 65%;
+      margin-right: 10px;
+      background-color: rgba(60, 0, 90, 0.4);
+      color: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      background-color: #a64dff;
+      color: white;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background-color: #bf66ff;
+      transform: scale(1.05);
+    }
+
+    .user-section {
+      background-color: rgba(50, 0, 70, 0.6);
+      border: 1px solid #a64dff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .user-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .user-header h2 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .grafiti-list {
+      margin-top: 10px;
+      padding-left: 20px;
+      list-style-type: none;
+    }
+
+    .grafiti-list li {
+      margin-bottom: 10px;
+      border-left: 3px solid #a64dff;
+      padding-left: 8px;
+    }
+
+    .small-btn {
+      background-color: #6600cc;
+      font-size: 14px;
+      padding: 6px 10px;
+      margin-left: 5px;
+    }
+
+    .small-btn:hover {
+      background-color: #9933ff;
+    }
+
+    .time-input {
+      width: 140px;
+      padding: 5px;
+      border-radius: 6px;
+      margin-right: 10px;
+      border: none;
+      background-color: rgba(60, 0, 90, 0.4);
+      color: #fff;
+    }
+
+    .grafiti-form {
+      display: flex;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .contador {
+      color: #ffb3ff;
+      font-weight: bold;
+      transition: color 0.5s;
+    }
+
+    .contador.alerta {
+      color: #ff4444;
+      animation: parpadeo 1s infinite alternate;
+    }
+
+    @keyframes parpadeo {
+      0% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #bb99ff;
+      text-align: center;
+      opacity: 0.8;
+      text-shadow: 0 0 10px #a64dff;
+    }
+
+    .yakuza-icons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 28px;
+      margin-top: 15px;
+      filter: drop-shadow(0 0 8px #a64dff);
+    }
+
+    .yakuza-icons img {
+      width: 40px;
+      opacity: 0.8;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .yakuza-icons img:hover {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <h1>Registro de Grafitis</h1>
+  <div class="kanji">⚔️ Y O U N GㅤY A K U Z A 👹</div>
+
+  <div class="container">
+    <div class="add-user">
+      <input id="userName" type="text" placeholder="Nombre de la zona" />
+      <button onclick="addUser()">Agregar</button>
+    </div>
+    <div id="userContainer"></div>
+  </div>
+
+  <div class="yakuza-icons">
+    <span>👹</span>
+    <span>⛩️</span>
+    <span>🗻</span>
+    <span>🎭</span>
+    <span>🌸</span>
+  </div>
+
+  <footer>
+    「名誉・忠誠・家族」 - Honor, Lealtad y Familia  
+    <br>Estilo Yakuza Neón ⚡
+  </footer>
+
+  <script>
+    let grafitiData = JSON.parse(localStorage.getItem("grafitisGTA")) || [];
+
+    function saveData() {
+      localStorage.setItem("grafitisGTA", JSON.stringify(grafitiData));
+    }
+
+    function parseTiempo(str) {
+      let totalMs = 0;
+      const regex = /(\d+)([dhm])/g;
+      let match;
+      while ((match = regex.exec(str)) !== null) {
+        const value = parseInt(match[1]);
+        const unit = match[2];
+        if (unit === "d") totalMs += value * 24 * 60 * 60 * 1000;
+        if (unit === "h") totalMs += value * 60 * 60 * 1000;
+        if (unit === "m") totalMs += value * 60 * 1000;
+      }
+      return totalMs;
+    }
+
+    function renderUsers() {
+      const container = document.getElementById("userContainer");
+      container.innerHTML = "";
+
+      grafitiData.forEach((user, userIndex) => {
+        const section = document.createElement("div");
+        section.classList.add("user-section");
+
+        const grafitiItems = user.grafitis.map((g, gIndex) => {
+          const diff = g.expira - Date.now();
+          let remaining = diff > 0 ? formatCountdown(diff) : "❌ Expirado";
+          return `
+            <li>
+              🎨 <b>${g.fecha}</b> a las <b>${g.hora}</b><br>
+              ⏳ Se borra en: <span class="contador" id="timer-${userIndex}-${gIndex}">${remaining}</span>
+              <button class="small-btn" onclick="deleteGrafiti(${userIndex}, ${gIndex})">🗑️</button>
+            </li>
+          `;
+        }).join("");
+
+        section.innerHTML = `
+          <div class="user-header">
+            <h2>🏮 ${user.nombre}</h2>
+            <div>
+              <button class="small-btn" onclick="showGrafitiForm(${userIndex}, this)">+ Grafiti</button>
+              <button class="small-btn" onclick="deleteUser(${userIndex})">❌ Eliminar</button>
+            </div>
+          </div>
+          <div class="grafiti-form" style="display:none;">
+            <input type="text" class="time-input" placeholder="Tiempo (ej: 4d, 2h, 30m)" />
+            <button class="small-btn" onclick="addGrafiti(${userIndex}, this)">Guardar</button>
+          </div>
+          <ul class="grafiti-list">${grafitiItems}</ul>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    function formatCountdown(ms) {
+      const d = Math.floor(ms / (1000 * 60 * 60 * 24));
+      const h = Math.floor((ms / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((ms / (1000 * 60)) % 60);
+      const s = Math.floor((ms / 1000) % 60);
+      return `${d}d ${h}h ${m}m ${s}s`;
+    }
+
+    function startCountdowns() {
+      setInterval(() => {
+        grafitiData.forEach((user, userIndex) => {
+          user.grafitis.forEach((g, gIndex) => {
+            const el = document.getElementById(`timer-${userIndex}-${gIndex}`);
+            if (!el || !g.expira) return;
+            const diff = g.expira - Date.now();
+            if (diff <= 0) {
+              el.textContent = "❌ Expirado";
+              el.classList.add("alerta");
+            } else {
+              el.textContent = formatCountdown(diff);
+              if (diff < 6 * 60 * 60 * 1000) {
+                el.classList.add("alerta");
+              } else {
+                el.classList.remove("alerta");
+              }
+            }
+          });
+        });
+      }, 1000);
+    }
+
+    function addUser() {
+      const name = document.getElementById("userName").value.trim();
+      if (!name) return;
+      grafitiData.push({ nombre: name, grafitis: [] });
+      saveData();
+      renderUsers();
+      document.getElementById("userName").value = "";
+    }
+
+    function showGrafitiForm(index, button) {
+      const form = button.parentElement.parentElement.nextElementSibling;
+      form.style.display = form.style.display === "none" ? "flex" : "none";
+    }
+
+    function addGrafiti(index, button) {
+      const form = button.parentElement;
+      const tiempoStr = form.querySelector(".time-input").value.trim();
+      const tiempoMs = parseTiempo(tiempoStr);
+      if (tiempoMs <= 0) return alert("Formato inválido. Ejemplo: 4d, 2h, 30m");
+
+      const now = new Date();
+      const fecha = now.toLocaleDateString();
+      const hora = now.toLocaleTimeString();
+      const expira = Date.now() + tiempoMs;
+
+      grafitiData[index].grafitis.push({ fecha, hora, expira });
+      saveData();
+      renderUsers();
+    }
+
+    function deleteGrafiti(userIndex, grafitiIndex) {
+      grafitiData[userIndex].grafitis.splice(grafitiIndex, 1);
+      saveData();
+      renderUsers();
+    }
+
+    function deleteUser(index) {
+      if (confirm("¿Seguro que querés eliminar este registro?")) {
+        grafitiData.splice(index, 1);
+        saveData();
+        renderUsers();
+      }
+    }
+
+    renderUsers();
+    startCountdowns();
+  </script>
+</body>
+</html>
